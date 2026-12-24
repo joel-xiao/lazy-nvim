@@ -11,6 +11,10 @@ return {
       opts.statuscolumn = opts.statuscolumn or {}
       opts.statuscolumn.enabled = false
 
+      -- 关闭 snacks 的滚动动画：每帧重绘在终端里看着闪且拖沓，直接跳转更跟手
+      opts.scroll = opts.scroll or {}
+      opts.scroll.enabled = false
+
       -- 通知只保留 WARN 及以上，屏蔽 info/debug 噪音
       opts.notifier = opts.notifier or {}
       opts.notifier.level = vim.log.levels.WARN
