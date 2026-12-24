@@ -40,3 +40,6 @@ vim.g.noice_no_wezterm_hack = true
 -- 降低 CursorHold 触发频率、加快 which-key 响应，减少编辑时的重复计算
 vim.opt.updatetime = 400
 vim.opt.timeoutlen = 300
+
+-- 大文件保护：超过阈值的缓冲区关闭 treesitter / 自动补全，改用正则高亮
+require("config.bigfile").setup()
