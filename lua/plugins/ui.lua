@@ -15,6 +15,12 @@ return {
       opts.scroll = opts.scroll or {}
       opts.scroll.enabled = false
 
+      -- 关闭 indent 缩进作用域的动画（保留静态缩进线和 scope 高亮）
+      -- 连按方向键时它会在每次移动后重绘一段行区域，终端里会出现高亮行错位/闪烁
+      opts.indent = opts.indent or {}
+      opts.indent.animate = opts.indent.animate or {}
+      opts.indent.animate.enabled = false
+
       -- 通知只保留 WARN 及以上，屏蔽 info/debug 噪音
       opts.notifier = opts.notifier or {}
       opts.notifier.level = vim.log.levels.WARN

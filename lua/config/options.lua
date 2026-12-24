@@ -44,8 +44,12 @@ vim.opt.timeoutlen = 300
 -- 关闭平滑滚动：终端里逐行插值重绘会看起来发飘/闪，方向键与翻页直接到位更跟手
 vim.opt.smoothscroll = false
 
--- 终端缓冲区（:terminal）里光标也不要闪
-vim.o.guicursor = vim.o.guicursor .. ",t:block-blinkon0-TermCursor"
+-- 关闭 snacks 的全部动画（indent scope 动画会以 120fps 局部重绘，方向键连按时
+-- 高亮行会和滚动后的屏幕错位、闪烁，并且每次移动都重置定时器导致卡顿）
+vim.g.snacks_animate = false
+
+-- 终端缓冲区（:terminal）光标不闪；整体重写避免叠加出重复的 t: 项
+vim.o.guicursor = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-blinkon0-TermCursor"
 
 -- 大文件保护：超过阈值的缓冲区关闭 treesitter / 自动补全，改用正则高亮
 require("config.bigfile").setup()
