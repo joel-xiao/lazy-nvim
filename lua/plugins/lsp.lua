@@ -1,3 +1,17 @@
+local ts_suggest = {
+  -- 未导入符号、跨文件/依赖的推荐项（VS Code 里那批自动导入）
+  autoImports = true,
+  includeCompletionsForModuleExports = true,
+  includeAutomaticOptionalChainCompletions = true,
+  includeCompletionsWithSnippetText = true,
+  completeFunctionCalls = true,
+  names = false,
+}
+
+local ts_preferences = {
+  includePackageJsonAutoImports = "on",
+}
+
 return {
   {
     "neovim/nvim-lspconfig",
@@ -19,33 +33,16 @@ return {
         tailwindcss = { enabled = false },
         -- Markdown LSP 常报 "Workspace folder is bogus"，且对编辑帮助有限
         marksman = { enabled = false },
-        -- LazyVim 默认打开服务端 fuzzy，会先糊一层再交给 blink，列表会偏
         vtsls = {
           settings = {
-            vtsls = {
-              experimental = {
-                completion = {
-                  enableServerSideFuzzyMatch = false,
-                },
-              },
-            },
+            complete_function_calls = true,
             typescript = {
-              suggest = {
-                completeFunctionCalls = true,
-                names = false,
-              },
-              preferences = {
-                includePackageJsonAutoImports = "auto",
-              },
+              suggest = ts_suggest,
+              preferences = ts_preferences,
             },
             javascript = {
-              suggest = {
-                completeFunctionCalls = true,
-                names = false,
-              },
-              preferences = {
-                includePackageJsonAutoImports = "auto",
-              },
+              suggest = ts_suggest,
+              preferences = ts_preferences,
             },
           },
         },

@@ -1,8 +1,5 @@
--- 补全既要跟手，也要准：
--- 1. LSP 异步弹出（Vue 上 vue_ls + vtsls 齐活才出菜单会拖 200ms~2s）
--- 2. 关掉 typo 匹配、精确项置顶，避免 con 打出 onMounted
--- 3. snippet/buffer 降权；. 触发时不出 snippet
--- 4. .vue 按注入语言过滤：script 只用 vtsls，template/style 只用 vue_ls
+-- 补全既要跟手，也要把「推荐项」留住：
+-- 自动导入、Vue 模板组件/属性、行内预览。上次为了去噪把 template 里的 vtsls 整段丢掉了。
 local Kind
 
 local function vue_lang_at_cursor()
@@ -29,8 +26,8 @@ end
 
 local function keep_lsp_item(item, region)
   Kind = Kind or require("blink.cmp.types").CompletionItemKind
-  -- Emmet / 单词级 Text 最容易把列表打乱
-  if item.kind == Kind.Text then
+  -- 只丢掉 Emmet/HTML 的 Text；vtsls 的 Text 里常有自动导入候选
+  if item.kind == Kind.Text and item.client_name ~= "vtsls" then
     return false
   end
   if not region then
@@ -44,14 +41,14 @@ local function keep_lsp_item(item, region)
     or region == "typescriptreact"
     or region == "javascriptreact"
   local in_style = region == "css" or region == "scss" or region == "less" or region == "postcss"
+  -- script：vue_ls 的标签会污染 TS 推荐；template 必须留着 vtsls（组件/props/插值）
   if in_script then
     return client ~= "vue_ls"
   end
   if in_style then
     return client ~= "vtsls"
   end
-  -- template / 顶层 vue：丢掉 TS 符号，只留 vue_ls 的标签/指令
-  return client ~= "vtsls"
+  return true
 end
 
 return {
@@ -60,9 +57,8 @@ return {
     opts = function(_, opts)
       opts.fuzzy = vim.tbl_deep_extend("force", opts.fuzzy or {}, {
         implementation = "prefer_rust",
-        -- 短词不容错，长词最多 1 个 typo
         max_typos = function(keyword)
-          return #keyword < 5 and 0 or 1
+          return #keyword < 4 and 0 or 1
         end,
         use_proximity = true,
         sorts = { "exact", "score", "sort_text" },
@@ -75,7 +71,7 @@ return {
           show_on_trigger_character = true,
         },
         list = {
-          max_items = 40,
+          max_items = 80,
         },
         menu = {
           auto_show = true,
@@ -86,9 +82,16 @@ return {
           auto_show_delay_ms = 80,
           treesitter_highlighting = false,
         },
+        -- 当前选中项以灰字跟在光标后，相当于编辑器的「推荐预览」
+        ghost_text = {
+          enabled = true,
+          show_with_selection = true,
+          show_without_selection = true,
+          show_with_menu = true,
+          show_without_menu = true,
+        },
       })
 
-      -- LazyVim 默认给 LSP 项做 treesitter 高亮；空表 deep_extend 清不掉 list
       opts.completion.menu.draw = opts.completion.menu.draw or {}
       opts.completion.menu.draw.treesitter = {}
 
@@ -97,7 +100,7 @@ return {
       opts.sources.providers = vim.tbl_deep_extend("force", opts.sources.providers or {}, {
         lsp = {
           async = true,
-          timeout_ms = 80,
+          timeout_ms = 200,
           score_offset = 20,
           transform_items = function(_, items)
             local region = vue_lang_at_cursor()
@@ -119,9 +122,9 @@ return {
           end,
         },
         snippets = {
-          score_offset = -6,
+          score_offset = -4,
           min_keyword_length = 2,
-          max_items = 4,
+          max_items = 8,
           should_show_items = function(ctx)
             return ctx.trigger.initial_kind ~= "trigger_character"
           end,
