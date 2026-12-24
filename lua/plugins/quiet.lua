@@ -47,11 +47,4 @@ return {
       events = { "BufWritePost", "InsertLeave" },
     },
   },
-  {
-    "saghen/blink.cmp",
-    opts = {
-      -- 已有本地编译的 Rust fuzzy 库，显式指定避免回退 Lua 时弹 warning
-      fuzzy = { implementation = "prefer_rust" },
-    },
-  },
 }

@@ -19,6 +19,36 @@ return {
         tailwindcss = { enabled = false },
         -- Markdown LSP 常报 "Workspace folder is bogus"，且对编辑帮助有限
         marksman = { enabled = false },
+        -- LazyVim 默认打开服务端 fuzzy，会先糊一层再交给 blink，列表会偏
+        vtsls = {
+          settings = {
+            vtsls = {
+              experimental = {
+                completion = {
+                  enableServerSideFuzzyMatch = false,
+                },
+              },
+            },
+            typescript = {
+              suggest = {
+                completeFunctionCalls = true,
+                names = false,
+              },
+              preferences = {
+                includePackageJsonAutoImports = "auto",
+              },
+            },
+            javascript = {
+              suggest = {
+                completeFunctionCalls = true,
+                names = false,
+              },
+              preferences = {
+                includePackageJsonAutoImports = "auto",
+              },
+            },
+          },
+        },
       },
     },
   },
