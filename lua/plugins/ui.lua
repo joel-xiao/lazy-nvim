@@ -3,9 +3,9 @@ return {
   {
     "snacks.nvim",
     opts = function(_, opts)
-      -- 图片预览依赖 chafa / viu / img2txt，本机未安装，开启只会报工具不可用
+      -- 图片预览依赖 ImageMagick（magick），已安装，可正常在 Ghostty 中渲染
       opts.image = opts.image or {}
-      opts.image.enabled = false
+      opts.image.enabled = true
 
       -- statuscolumn 由 LazyVim 在 options.lua 统一配置，不重复启用
       opts.statuscolumn = opts.statuscolumn or {}

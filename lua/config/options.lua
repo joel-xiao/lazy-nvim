@@ -1,6 +1,12 @@
 -- 动态取当前 python3，避免 venv 随 Homebrew Python 升级断链
 vim.g.python3_host_prog = vim.fn.exepath("python3")
 
+-- Mason 安装的 LSP / formatter / linter 加入 PATH，避免 nvim 内找不到工具
+local mason_bin = vim.fn.stdpath("data") .. "/mason/bin"
+if not vim.env.PATH:find(mason_bin, 1, true) then
+  vim.env.PATH = mason_bin .. ":" .. vim.env.PATH
+end
+
 -- Options are automatically loaded before lazy.nvim startup
 -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
 -- Add any additional options here
