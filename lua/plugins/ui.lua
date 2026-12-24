@@ -1,13 +1,48 @@
 return {
+  -- 精简通知与视觉元件，避免未安装工具反复弹错、打断编辑
   {
     "snacks.nvim",
     opts = function(_, opts)
-      opts.statuscolumn = opts.statuscolumn or {}
-      opts.statuscolumn.enabled = true
-
+      -- 图片预览依赖 chafa / viu / img2txt，本机未安装，开启只会报工具不可用
       opts.image = opts.image or {}
-      opts.image.enabled = true
+      opts.image.enabled = false
+
+      -- statuscolumn 由 LazyVim 在 options.lua 统一配置，不重复启用
+      opts.statuscolumn = opts.statuscolumn or {}
+      opts.statuscolumn.enabled = false
+
+      -- 通知只保留 WARN 及以上，屏蔽 info/debug 噪音
+      opts.notifier = opts.notifier or {}
+      opts.notifier.level = vim.log.levels.WARN
+      opts.notifier.filter = function(notif)
+        local msg = type(notif.msg) == "string" and notif.msg or table.concat(notif.msg or {}, " ")
+        for _, pattern in ipairs({
+          "does not have a configuration",
+          "requires a preprocessor",
+          "Tool not found",
+          "Linter not found",
+          "Formatter not found",
+          "No specs found for module",
+        }) do
+          if msg:find(pattern, 1, true) then
+            return false
+          end
+        end
+        return true
+      end
       return opts
     end,
-  }
+  },
+  {
+    "folke/noice.nvim",
+    opts = {
+      routes = {
+        -- LSP 进度、搜索统计等刷屏消息降级为底部迷你提示
+        {
+          filter = { event = "msg_show", any = { { find = "LSP" }, { find = "%d+L, %d+B" } } },
+          view = "mini",
+        },
+      },
+    },
+  },
 }

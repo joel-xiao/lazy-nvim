@@ -30,3 +30,7 @@ vim.g.lazyvim_blink_main = true
 
 -- 修复浮窗 / 图片偏移问题(禁用 noice.nvim 内置的 “WezTerm 偏移补偿” 逻辑)
 vim.g.noice_no_wezterm_hack = true
+
+-- 降低 CursorHold 触发频率、加快 which-key 响应，减少编辑时的重复计算
+vim.opt.updatetime = 400
+vim.opt.timeoutlen = 300
