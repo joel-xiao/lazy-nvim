@@ -21,6 +21,10 @@ return {
       opts.indent.animate = opts.indent.animate or {}
       opts.indent.animate.enabled = false
 
+      -- 停止移动光标时的作用域扫描与 LSP 引用高亮请求。
+      opts.scope = { enabled = false }
+      opts.words = { enabled = false }
+
       -- 通知只保留 WARN 及以上，屏蔽 info/debug 噪音
       opts.notifier = opts.notifier or {}
       opts.notifier.level = vim.log.levels.WARN

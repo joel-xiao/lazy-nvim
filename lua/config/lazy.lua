@@ -30,7 +30,7 @@ require("lazy").setup({
   },
   install = { colorscheme = { "tokyonight", "habamax" } },
   checker = {
-    enabled = true, -- check for plugin updates periodically
+    enabled = false, -- 手动 :Lazy check，编辑时不运行后台 git 检查
     notify = false, -- notify on update
     frequency = 86400, -- 降低后台 git 检查频率，避免启动后卡顿
   },

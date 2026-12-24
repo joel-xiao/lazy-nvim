@@ -1,68 +1,54 @@
--- 大文件保护
--- Treesitter 每次输入都要重解析整棵语法树（Vue 还会带上 ts/scss/css 注入），
--- 实测 3000 行左右的 .vue 单次按键延迟 80ms+，是编辑大文件卡顿的主因。
--- 超过阈值的缓冲区改用 Vim 自带的正则语法高亮，延迟可降到原来的 1/3 左右。
+-- 在内存中判断大小，覆盖未保存缓冲区以及编辑过程中增长的文件。
 local M = {}
-
-M.max_lines = 1200 -- 超过这个行数就启用保护
-M.max_bytes = 128 * 1024 -- 或文件大于 128 KB
-
--- 这些类型用 Vim 自带的 HtmlIndent() 缩进，比清空 indentexpr 更符合预期
-local html_like = { vue = true, html = true, svelte = true, htmldjango = true }
+M.max_lines = 1200
+M.max_bytes = 128 * 1024
 
 local function too_big(buf)
-  if vim.api.nvim_buf_line_count(buf) > M.max_lines then
-    return true
-  end
-  local path = vim.api.nvim_buf_get_name(buf)
-  if path == "" then
-    return false
-  end
-  local size = vim.fn.getfsize(path)
-  return size > M.max_bytes
+  local lines = vim.api.nvim_buf_line_count(buf)
+  local bytes = vim.api.nvim_buf_get_offset(buf, lines)
+  return lines > M.max_lines or bytes > M.max_bytes or bytes / math.max(lines, 1) > 1000
 end
 
 function M.apply(buf)
-  local ft = vim.bo[buf].filetype
-  -- snacks.bigfile 对超大文件会把 filetype 设成 bigfile，这时没有可用的正则语法
-  local syntax_ft = ft ~= "bigfile" and ft or ""
-
-  -- 每次进窗口都检查：`:e` 重载后 FileType 会重新启动 treesitter，需要再停一次
-  if vim.treesitter.highlighter.active[buf] then
-    pcall(vim.treesitter.stop, buf)
+  if not vim.api.nvim_buf_is_valid(buf) then
+    return
   end
-  if syntax_ft ~= "" and vim.bo[buf].syntax ~= syntax_ft then
-    vim.bo[buf].syntax = syntax_ft
-  end
-
-  if not vim.b[buf].big_buffer then
-    vim.b[buf].big_buffer = true
-    vim.notify(
-      string.format("大文件模式（%d 行）：已关闭 Treesitter 与自动补全，改用正则语法高亮", vim.api.nvim_buf_line_count(buf)),
-      vim.log.levels.INFO,
-      { title = "大文件", id = "bigfile.mode" }
-    )
-  end
-
-  -- 窗口相关选项每次进窗口都设置一次
-  vim.bo[buf].indentexpr = html_like[ft] and "HtmlIndent()" or ""
-  vim.wo.foldmethod = "manual"
-  vim.wo.foldexpr = ""
-  vim.wo.conceallevel = 0
-  vim.b[buf].completion = false -- blink.cmp 会读取这个开关
+  vim.b[buf].big_buffer = true
+  vim.b[buf].completion = false
   vim.b[buf].miniindentscope_disable = true
   vim.b[buf].snacks_indent = false
+  pcall(vim.treesitter.stop, buf)
+  -- Vue 的 HtmlIndent() 同样可能扫描多行；大文件保留自动缩进，避免表达式缩进。
+  vim.bo[buf].indentexpr = ""
+  vim.bo[buf].synmaxcol = 200
+  local ft = vim.bo[buf].filetype
+  if ft ~= "" and ft ~= "bigfile" then
+    vim.bo[buf].syntax = ft
+  end
+  for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+    vim.wo[win].foldmethod = "manual"
+    vim.wo[win].foldexpr = ""
+    vim.wo[win].conceallevel = 0
+  end
 end
 
 function M.setup()
-  vim.api.nvim_create_autocmd("BufWinEnter", {
-    group = vim.api.nvim_create_augroup("config_bigfile", { clear = true }),
+  local group = vim.api.nvim_create_augroup("config_bigfile", { clear = true })
+  vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType", "TextChanged", "TextChangedI" }, {
+    group = group,
     callback = function(ev)
       if vim.bo[ev.buf].buftype ~= "" then
         return
       end
       if vim.b[ev.buf].big_buffer or too_big(ev.buf) then
-        M.apply(ev.buf)
+        -- 先禁用补全，再等待其它 FileType handler 完成后停止高亮/缩进。
+        local first = not vim.b[ev.buf].big_buffer
+        vim.b[ev.buf].big_buffer = true
+        vim.b[ev.buf].completion = false
+        if first or ev.event == "FileType" or ev.event == "BufWinEnter" then
+          M.apply(ev.buf)
+          vim.schedule(function() M.apply(ev.buf) end)
+        end
       end
     end,
   })

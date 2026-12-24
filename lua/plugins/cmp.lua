@@ -2,53 +2,10 @@
 -- 自动导入、Vue 模板组件/属性、行内预览。上次为了去噪把 template 里的 vtsls 整段丢掉了。
 local Kind
 
-local function vue_lang_at_cursor()
-  if vim.bo.filetype ~= "vue" then
-    return nil
-  end
-  local ok, parser = pcall(vim.treesitter.get_parser, 0)
-  if not ok or not parser then
-    return nil
-  end
-  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-  row = row - 1
-  local range = { row, col, row, col }
-  pcall(function()
-    parser:parse(range)
-  end)
-  local success, ltree = pcall(function()
-    return parser:language_for_range(range)
-  end)
-  if success and ltree then
-    return ltree:lang()
-  end
-end
-
-local function keep_lsp_item(item, region)
+-- 补全响应处于输入热路径：只过滤候选，不在这里主动解析 Vue 语法树。
+local function keep_lsp_item(item)
   Kind = Kind or require("blink.cmp.types").CompletionItemKind
-  -- 只丢掉 Emmet/HTML 的 Text；vtsls 的 Text 里常有自动导入候选
-  if item.kind == Kind.Text and item.client_name ~= "vtsls" then
-    return false
-  end
-  if not region then
-    return true
-  end
-  local client = item.client_name
-  local in_script = region == "typescript"
-    or region == "javascript"
-    or region == "tsx"
-    or region == "jsx"
-    or region == "typescriptreact"
-    or region == "javascriptreact"
-  local in_style = region == "css" or region == "scss" or region == "less" or region == "postcss"
-  -- script：vue_ls 的标签会污染 TS 推荐；template 必须留着 vtsls（组件/props/插值）
-  if in_script then
-    return client ~= "vue_ls"
-  end
-  if in_style then
-    return client ~= "vtsls"
-  end
-  return true
+  return item.kind ~= Kind.Text or item.client_name == "vtsls"
 end
 
 return {
@@ -79,7 +36,7 @@ return {
         },
         documentation = {
           auto_show = true,
-          auto_show_delay_ms = 80,
+          auto_show_delay_ms = 250,
           treesitter_highlighting = false,
         },
         -- 当前选中项以灰字跟在光标后，相当于编辑器的「推荐预览」
@@ -103,10 +60,9 @@ return {
           timeout_ms = 200,
           score_offset = 20,
           transform_items = function(_, items)
-            local region = vue_lang_at_cursor()
             local seen, out = {}, {}
             for _, item in ipairs(items) do
-              if keep_lsp_item(item, region) then
+              if keep_lsp_item(item) then
                 local key = (item.label or "")
                   .. "\0"
                   .. tostring(item.kind)

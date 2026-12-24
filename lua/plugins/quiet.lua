@@ -44,7 +44,7 @@ return {
     "mfussenegger/nvim-lint",
     opts = {
       -- 打开文件时不立即跑 linter，减少切换缓冲区的卡顿
-      events = { "BufWritePost", "InsertLeave" },
+      events = { "BufWritePost" },
     },
   },
 }
