@@ -1,10 +1,5 @@
-vim.g.python3_host_prog = '~/.venvs/myenv/bin/python'
-vim.api.nvim_create_autocmd("VimEnter", {
-  once = true,
-  callback = function()
-    print("Neovim 当前用的 Python 环境：" .. vim.g.python3_host_prog)
-  end
-})
+-- 动态取当前 python3，避免 venv 随 Homebrew Python 升级断链
+vim.g.python3_host_prog = vim.fn.exepath("python3")
 
 -- Options are automatically loaded before lazy.nvim startup
 -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua

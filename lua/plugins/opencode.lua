@@ -19,22 +19,31 @@ return {
     dependencies = {
       { "folke/snacks.nvim", opts = { input = {}, picker = {}, terminal = {} } },
     },
+    -- 由快捷键触发懒加载，避免启动时加载 opencode 与 snacks 扩展
+    keys = {
+      {
+        "<leader>oa",
+        function() require("opencode").ask("@this: ", { submit = true }) end,
+        mode = { "n", "x" },
+        desc = "Ask opencode",
+      },
+      {
+        "<leader>ox",
+        function() require("opencode").select() end,
+        mode = { "n", "x" },
+        desc = "Execute opencode action…",
+      },
+      {
+        "<leader>ot",
+        function() require("opencode").toggle() end,
+        mode = { "n", "t" },
+        desc = "Toggle opencode",
+      },
+    },
     config = function()
       vim.g.opencode_opts = {
         prompts = default_prompts,
       }
-
-      vim.keymap.set({ "n", "x" }, "<leader>oa", function()
-        require("opencode").ask("@this: ", { submit = true })
-      end, { desc = "Ask opencode" })
-
-      vim.keymap.set({ "n", "x" }, "<leader>ox", function()
-        require("opencode").select()
-      end, { desc = "Execute opencode action…" })
-
-      vim.keymap.set({ "n", "t" }, "<leader>ot", function()
-        require("opencode").toggle()
-      end, { desc = "Toggle opencode" })
     end,
   },
 }
