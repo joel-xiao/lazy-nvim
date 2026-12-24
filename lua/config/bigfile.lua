@@ -14,7 +14,6 @@ function M.apply(buf)
     return
   end
   vim.b[buf].big_buffer = true
-  vim.b[buf].completion = false
   vim.b[buf].miniindentscope_disable = true
   vim.b[buf].snacks_indent = false
   pcall(vim.treesitter.stop, buf)
@@ -41,10 +40,9 @@ function M.setup()
         return
       end
       if vim.b[ev.buf].big_buffer or too_big(ev.buf) then
-        -- 先禁用补全，再等待其它 FileType handler 完成后停止高亮/缩进。
+        -- 保留 LSP/补全，只在其它 FileType handler 完成后停止昂贵的高亮/缩进。
         local first = not vim.b[ev.buf].big_buffer
         vim.b[ev.buf].big_buffer = true
-        vim.b[ev.buf].completion = false
         if first or ev.event == "FileType" or ev.event == "BufWinEnter" then
           M.apply(ev.buf)
           vim.schedule(function() M.apply(ev.buf) end)

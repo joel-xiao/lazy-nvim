@@ -51,5 +51,5 @@ vim.g.snacks_animate = false
 -- 终端缓冲区（:terminal）光标不闪；整体重写避免叠加出重复的 t: 项
 vim.o.guicursor = "n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-blinkon0-TermCursor"
 
--- 大文件保护：超过阈值的缓冲区关闭 treesitter / 自动补全，改用正则高亮
+-- 大文件保护：超过阈值的缓冲区关闭 Treesitter，保留代码补全并使用正则高亮
 require("config.bigfile").setup()
