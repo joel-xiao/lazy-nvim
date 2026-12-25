@@ -33,13 +33,25 @@ end
 
 function M.setup()
   local group = vim.api.nvim_create_augroup("config_bigfile", { clear = true })
+  local last_check = 0
   vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType", "TextChanged", "TextChangedI" }, {
     group = group,
     callback = function(ev)
       if vim.bo[ev.buf].buftype ~= "" then
         return
       end
-      if vim.b[ev.buf].big_buffer or too_big(ev.buf) then
+      if vim.b[ev.buf].big_buffer then
+        return
+      end
+      -- 保留“缓冲区编辑中增长”的检测，但每键触发改为 1s 节流，避免高频输入时反复测量
+      if ev.event == "TextChanged" or ev.event == "TextChangedI" then
+        local now = vim.uv.hrtime() / 1e6
+        if now - last_check < 1000 then
+          return
+        end
+        last_check = now
+      end
+      if too_big(ev.buf) then
         -- 保留 LSP/补全，只在其它 FileType handler 完成后停止昂贵的高亮/缩进。
         local first = not vim.b[ev.buf].big_buffer
         vim.b[ev.buf].big_buffer = true

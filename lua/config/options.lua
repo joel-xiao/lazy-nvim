@@ -37,8 +37,8 @@ vim.g.lazyvim_blink_main = true
 -- 修复浮窗 / 图片偏移问题(禁用 noice.nvim 内置的 “WezTerm 偏移补偿” 逻辑)
 vim.g.noice_no_wezterm_hack = true
 
--- 降低 CursorHold 触发频率、加快 which-key 响应，减少编辑时的重复计算
-vim.opt.updatetime = 400
+-- 降低 CursorHold 触发频率（默认 4000，此前误设 400 反而提高 10 倍），减少编辑时的重复计算
+vim.opt.updatetime = 2000
 vim.opt.timeoutlen = 300
 
 -- 关闭平滑滚动：终端里逐行插值重绘会看起来发飘/闪，方向键与翻页直接到位更跟手
