@@ -11,6 +11,7 @@ end
 return {
   {
     "saghen/blink.cmp",
+    version = "^1",
     opts = function(_, opts)
       opts.fuzzy = vim.tbl_deep_extend("force", opts.fuzzy or {}, {
         implementation = "prefer_rust",

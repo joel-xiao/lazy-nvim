@@ -41,6 +41,10 @@ function M.setup()
         return
       end
       if vim.b[ev.buf].big_buffer then
+        if ev.event == "FileType" or ev.event == "BufWinEnter" then
+          M.apply(ev.buf)
+          vim.schedule(function() M.apply(ev.buf) end)
+        end
         return
       end
       -- 保留“缓冲区编辑中增长”的检测，但每键触发改为 1s 节流，避免高频输入时反复测量
