@@ -19,7 +19,7 @@ local ready = vim.wait(15000, function()
   end
   return false
 end, 50)
-print("PROBE: big_buffer=" .. tostring(vim.b.big_buffer) .. " completion=" .. tostring(vim.b.completion) .. " blink_enabled=" .. tostring(require("blink.cmp.config").enabled()) .. " vtsls_ready=" .. tostring(ready))
+print("PROBE: big_buffer=" .. tostring(vim.b.big_buffer) .. " completion=" .. tostring(vim.b.completion) .. " blink_enabled=" .. tostring(require("blink.cmp").is_enabled()) .. " vtsls_ready=" .. tostring(ready))
 if ready then
   local client = vim.lsp.get_clients({bufnr=0, name="vtsls"})[1]
   local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
@@ -33,7 +33,7 @@ if ready then
   print("PROBE: LSP_items=" .. #items .. " expectedProperty=" .. tostring(found) .. " error=" .. vim.inspect(err))
 end
 assert(ready, "vtsls did not attach")
-assert(require("blink.cmp.config").enabled(), "blink disabled for large TS")
+assert(require("blink.cmp").is_enabled(), "blink disabled for large TS")
 local vue = { '<script setup lang="ts">', 'const vueProbe = { expectedVueProperty: 1 };', 'vueProbe.', '</script>', '<template><div /></template>' }
 for i = 1, 1300 do vue[#vue + 1] = '<!-- completion guard regression -->' end
 vim.fn.writefile(vue, dir .. "/probe.vue")
@@ -43,7 +43,7 @@ local attached = vim.wait(15000, function()
   return clients[1] and clients[1].initialized
 end, 50)
 assert(attached, "vtsls did not attach to Vue")
-assert(require("blink.cmp.config").enabled(), "blink disabled for large Vue")
+assert(require("blink.cmp").is_enabled(), "blink disabled for large Vue")
 local client = vim.lsp.get_clients({bufnr=0,name="vtsls"})[1]
 vim.api.nvim_win_set_cursor(0,{3,9})
 local params = vim.lsp.util.make_position_params(0,client.offset_encoding)
@@ -53,7 +53,7 @@ local result=response and response.result
 local items=result and (result.items or result) or {}
 local found=false
 for _,item in ipairs(items) do if item.label=="expectedVueProperty" then found=true end end
-print("PROBE: Vue blink_enabled=" .. tostring(require("blink.cmp.config").enabled()) .. " LSP_items=" .. #items .. " expectedVueProperty=" .. tostring(found) .. " error=" .. vim.inspect(err))
+print("PROBE: Vue blink_enabled=" .. tostring(require("blink.cmp").is_enabled()) .. " LSP_items=" .. #items .. " expectedVueProperty=" .. tostring(found) .. " error=" .. vim.inspect(err))
 assert(found,"Vue property completion missing")
 vim.fn.delete(dir, "rf")
 vim.cmd("qa!")

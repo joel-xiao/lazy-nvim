@@ -3,6 +3,8 @@ vim.opt.rtp:prepend(vim.fn.getcwd())
 local guard = require("config.bigfile")
 guard.setup()
 local function changed(lines)
+  -- 编辑事件有 1 秒节流，等待上一缓冲区的检测窗口结束。
+  vim.wait(1010)
   vim.cmd.enew()
   vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
   vim.api.nvim_exec_autocmds("TextChangedI", { buffer = 0 })

@@ -11,7 +11,11 @@ end
 return {
   {
     "saghen/blink.cmp",
-    version = "^1",
+    version = false,
+    dependencies = { "saghen/blink.lib" },
+    build = function()
+      require("blink.cmp").build():pwait()
+    end,
     opts = function(_, opts)
       opts.fuzzy = vim.tbl_deep_extend("force", opts.fuzzy or {}, {
         implementation = "prefer_rust",
